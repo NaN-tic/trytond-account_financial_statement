@@ -759,6 +759,22 @@ class ReportLineAccountPeriod(ModelSQL, ModelView):
             return None
         return self.debit - self.credit
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.account:
+            parts.append(self.account.rec_name)
+        if self.report_line:
+            parts.append(self.report_line.rec_name)
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        operator = 'AND' if clause[1].startswith(('!', 'not ')) else 'OR'
+        return [operator,
+            ('account.rec_name', *clause[1:]),
+            ('report_line.rec_name', *clause[1:]),
+            ]
+
 
 class Template(DeactivableMixin, ModelSQL, ModelView):
     """
